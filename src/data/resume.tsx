@@ -188,7 +188,9 @@ export const DATA = {
       degree: "Bachelor of Science in Computer Science",
       logoUrl: "/education/uopeople.png",
       start: "",
-      end: "Graduated June 2026",
+      end: "Expected to Graduate: June 2027",
+      // Graduated June 2026
+      // Expected to Graduate: June 2027
       certificateUrl: "",
     },
     {
