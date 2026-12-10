@@ -234,3 +234,41 @@
   }
 
 }
+/* Reveal-on-mount used by <BlurFade>. This replaces a client Framer Motion
+   component so the wrapped markup stays server-rendered.
+
+   Deliberately no opacity keyframes: an element that starts at opacity 0 and is
+   revealed by a compositor-only animation is never painted, so Chrome records
+   no Largest Contentful Paint at all for content wrapped in it. Animating only
+   transform/filter keeps the same reveal while the content is painted (and
+   measurable) from the first frame. */
+@keyframes blur-fade-in {
+  from {
+    transform: translate3d(0, var(--blur-fade-y, -6px), 0);
+    filter: blur(var(--blur-fade-blur, 6px));
+  }
+  to {
+    transform: none;
+    filter: blur(0px);
+  }
+}
+
+.blur-fade {
+  animation: blur-fade-in var(--blur-fade-duration, 0.4s) ease-out both;
+  animation-delay: var(--blur-fade-delay, 0.04s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .blur-fade {
+    animation: none !important;
+  }
+}

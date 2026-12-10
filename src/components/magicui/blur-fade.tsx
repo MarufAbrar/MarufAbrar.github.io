@@ -1,62 +1,48 @@
-"use client";
-
-import { AnimatePresence, motion, useInView, Variants } from "motion/react";
-import { useRef } from "react";
+import { cn } from "@/lib/utils";
+import type { CSSProperties, ReactNode } from "react";
 
 interface BlurFadeProps {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
-  variant?: {
-    hidden: { y: number };
-    visible: { y: number };
-  };
+  /** Kept for source compatibility; the CSS animation uses the props below. */
+  variant?: unknown;
   duration?: number;
   delay?: number;
   yOffset?: number;
+  /** Kept for source compatibility; the fade always plays on mount. */
   inView?: boolean;
   inViewMargin?: string;
   blur?: string;
 }
+
+/**
+ * Reveal-on-mount wrapper. This used to be a client Framer Motion component
+ * wrapping nearly every block on every page; the same fade + blur + offset is
+ * now a single CSS animation, so the markup stays on the server and no
+ * hydration or observers are needed for it.
+ */
 const BlurFade = ({
   children,
   className,
-  variant,
   duration = 0.4,
   delay = 0,
   yOffset = 6,
-  inView = false,
-  inViewMargin = "-50px",
   blur = "6px",
 }: BlurFadeProps) => {
-  const ref = useRef(null);
-  const inViewResult = useInView(ref, {
-    once: true,
-    ...(inViewMargin ? { margin: inViewMargin as any } : {})
-  });
-  const isInView = !inView || inViewResult;
-  const defaultVariants: Variants = {
-    hidden: { y: -yOffset, opacity: 0, filter: `blur(${blur})` },
-    visible: { y: 0, opacity: 1, filter: `blur(0px)` },
-  };
-  const combinedVariants = variant || defaultVariants;
   return (
-    <AnimatePresence>
-      <motion.div
-        ref={ref}
-        initial="hidden"
-        animate={isInView ? "visible" : "hidden"}
-        exit="hidden"
-        variants={combinedVariants}
-        transition={{
-          delay: 0.04 + delay,
-          duration,
-          ease: "easeOut",
-        }}
-        className={className}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <div
+      className={cn("blur-fade", className)}
+      style={
+        {
+          "--blur-fade-delay": `${0.04 + delay}s`,
+          "--blur-fade-duration": `${duration}s`,
+          "--blur-fade-y": `${-yOffset}px`,
+          "--blur-fade-blur": blur,
+        } as CSSProperties
+      }
+    >
+      {children}
+    </div>
   );
 };
 

@@ -1,151 +1,142 @@
-/* eslint-disable @next/next/no-img-element */
-"use client";
-
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
-import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
-import { useState } from "react";
-import Markdown from "react-markdown";
-
-function ProjectImage({ src, alt }: { src: string; alt: string }) {
-  const [imageError, setImageError] = useState(false);
-
-  if (!src || imageError) {
-    return <div className="w-full h-48 bg-muted" />;
-  }
-
-  return (
-    <img
-      src={src}
-      alt={alt}
-      className="w-full h-48 object-cover"
-      onError={() => setImageError(true)}
-    />
-  );
-}
-
-interface Props {
-  title: string;
-  href?: string;
-  description: string;
-  dates: string;
-  tags: readonly string[];
-  link?: string;
-  image?: string;
-  video?: string;
-  links?: readonly {
-    icon: React.ReactNode;
-    type: string;
-    href: string;
-  }[];
-  className?: string;
-}
-
-export function ProjectCard({
-  title,
-  href,
-  description,
-  dates,
-  tags,
-  link,
-  image,
-  video,
-  links,
-  className,
-}: Props) {
-  const media = video ? (
-    <video
-      src={video}
-      autoPlay
-      loop
-      muted
-      playsInline
-      className="w-full h-48 object-cover"
-    />
-  ) : image ? (
-    <ProjectImage src={image} alt={title} />
-  ) : (
-    <div className="w-full h-48 bg-muted" />
-  );
-
-  return (
-    <div
-      className={cn(
-        "flex flex-col h-full border border-border rounded-xl overflow-hidden hover:ring-2 cursor-pointer hover:ring-muted transition-all duration-200",
-        className
-      )}
-    >
-      <div className="relative shrink-0">
-        {href ? (
-          <Link
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block"
-          >
-            {media}
-          </Link>
-        ) : (
-          media
-        )}
-        {links && links.length > 0 && (
-          <div className="absolute top-2 right-2 flex flex-wrap gap-2">
-            {links.map((link, idx) => (
-              <Link
-                href={link.href}
-                key={idx}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <Badge
-                  className="flex items-center gap-1.5 text-xs bg-black text-white hover:bg-black/90"
-                  variant="default"
-                >
-                  {link.icon}
-                  {link.type}
-                </Badge>
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
-      <div className="p-6 flex flex-col gap-3 flex-1">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex flex-col gap-1">
-            <h3 className="font-semibold">{title}</h3>
-            <p className="text-xs text-muted-foreground">{dates}</p>
-          </div>
-          {href && (
-            <Link
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm"
-              aria-label={`Open ${title}`}
+/* eslint-disable @next/next/no-img-element */
+"use client";
+
+import { cn } from "@/lib/utils";
+import { ChevronDown } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useId, useState, type ReactNode } from "react";
+
+export type CardImage = {
+  src: string;
+  width?: number;
+  height?: number;
+  srcSet?: string;
+};
+
+export type CardMedia = {
+  image?: CardImage;
+  video?: string;
+};
+
+function ProjectImage({ image }: { image: CardImage }) {
+  const [imageError, setImageError] = useState(false);
+
+  if (imageError) {
+    return <div className="w-full h-48 bg-muted" />;
+  }
+
+  return (
+    <img
+      src={image.src}
+      srcSet={image.srcSet}
+      sizes={image.srcSet ? "(min-width: 672px) 400px, 100vw" : undefined}
+      width={image.width}
+      height={image.height}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      className="w-full h-48 object-cover"
+      onError={() => setImageError(true)}
+    />
+  );
+}
+
+interface Props {
+  title: string;
+  media?: CardMedia;
+  /** Pre-rendered on the server, so the details never ship as client code. */
+  details: ReactNode;
+  className?: string;
+}
+
+export function ProjectCard({ title, media, details, className }: Props) {
+  const [expanded, setExpanded] = useState(false);
+  const panelId = useId();
+  const titleId = useId();
+
+  const mediaNode = media?.video ? (
+    <video
+      src={media.video}
+      autoPlay
+      loop
+      muted
+      playsInline
+      preload="metadata"
+      className="w-full h-48 object-cover"
+    />
+  ) : media?.image ? (
+    <ProjectImage image={media.image} />
+  ) : (
+    <div className="w-full h-48 bg-muted" />
+  );
+
+  return (
+    <article
+      className={cn(
+        "flex flex-col h-full border border-border rounded-xl overflow-hidden transition-all duration-200",
+        expanded ? "ring-2 ring-muted" : "hover:ring-2 hover:ring-muted",
+        className
+      )}
+      onClick={() => {
+        if (expanded) setExpanded(false);
+      }}
+    >
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={panelId}
+        onClick={(event) => {
+          event.stopPropagation();
+          setExpanded((current) => !current);
+        }}
+        className="group flex w-full flex-col text-left cursor-pointer bg-transparent hover:bg-muted/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      >
+        {mediaNode}
+        <div className="flex items-start justify-between gap-3 p-6">
+          <span id={titleId} className="font-semibold leading-snug">
+            {title}
+          </span>
+          <span className="flex items-center gap-1 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground">
+            <span className="sr-only">
+              {expanded ? "Hide details" : "Show details"}
+            </span>
+            <ChevronDown
+              className={cn(
+                "h-4 w-4 shrink-0 transition-transform duration-300",
+                expanded && "rotate-180"
+              )}
+              aria-hidden
+            />
+          </span>
+        </div>
+      </button>
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <motion.div
+            key="details"
+            id={panelId}
+            role="region"
+            aria-labelledby={titleId}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+            className="overflow-hidden"
+          >
+            <div
+              className="px-6 pb-6 flex flex-col gap-3"
+              // Following a link inside the panel must not collapse the card.
+              onClick={(event) => {
+                if ((event.target as HTMLElement).closest("a")) {
+                  event.stopPropagation();
+                }
+              }}
             >
-              <ArrowUpRight className="h-4 w-4" aria-hidden />
-            </Link>
-          )}
-        </div>
-        <div className="text-xs flex-1 prose max-w-full text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert">
-          <Markdown>{description}</Markdown>
-        </div>
-        {tags && tags.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-auto">
-            {tags.map((tag) => (
-              <Badge
-                key={tag}
-                className="text-[11px] font-medium border border-border h-6 w-fit px-2"
-                variant="outline"
-              >
-                {tag}
-              </Badge>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+              {details}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </article>
+  );
+}

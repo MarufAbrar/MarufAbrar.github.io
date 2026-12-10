@@ -171,13 +171,32 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
       const newHeight = height || container.clientHeight
       setCanvasSize({ width: newWidth, height: newHeight })
       gridParams = setupCanvas(canvas, newWidth, newHeight)
+      return gridParams
     }
 
-    updateCanvasSize()
+    const initialGrid = updateCanvasSize()
+
+    // Decorative background: paint one static frame instead of animating when
+    // the visitor asked for reduced motion.
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches
+
+    if (prefersReducedMotion) {
+      drawGrid(
+        ctx,
+        canvas.width,
+        canvas.height,
+        initialGrid.cols,
+        initialGrid.rows,
+        initialGrid.squares,
+        initialGrid.dpr
+      )
+    }
 
     let lastTime = 0
     const animate = (time: number) => {
-      if (!isInView) return
+      if (!isInView || document.hidden) return
 
       const deltaTime = (time - lastTime) / 1000
       lastTime = time
@@ -210,12 +229,24 @@ export const FlickeringGrid: React.FC<FlickeringGridProps> = ({
 
     intersectionObserver.observe(canvas)
 
-    if (isInView) {
+    // Stop the loop while the tab is in the background to save CPU and battery.
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(animationFrameId)
+      } else if (isInView && !prefersReducedMotion) {
+        lastTime = 0
+        animationFrameId = requestAnimationFrame(animate)
+      }
+    }
+    document.addEventListener("visibilitychange", handleVisibilityChange)
+
+    if (isInView && !prefersReducedMotion) {
       animationFrameId = requestAnimationFrame(animate)
     }
 
     return () => {
       cancelAnimationFrame(animationFrameId)
+      document.removeEventListener("visibilitychange", handleVisibilityChange)
       resizeObserver.disconnect()
       intersectionObserver.disconnect()
     }

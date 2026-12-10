@@ -1,8 +1,10 @@
+/* eslint-disable @next/next/no-img-element -- static export has no image optimizer;
+   the avatar is a pre-built WebP with explicit dimensions. */
 import BlurFade from "@/components/magicui/blur-fade";
 import BlurFadeText from "@/components/magicui/blur-fade-text";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DATA } from "@/data/resume";
+import { resolveImage } from "@/lib/images";
 // [BLOG HIDDEN] Re-enable together with the homepage Blog section below
 // import { allPosts } from "content-collections";
 // import Link from "next/link";
@@ -16,6 +18,9 @@ import WorkSection, { LogoImage } from "@/components/section/work-section";
 import { FileText } from "lucide-react";
 
 const BLUR_FADE_DELAY = 0.04;
+
+// Above-the-fold avatar: right-sized WebP, decoded eagerly.
+const avatarImage = resolveImage(DATA.avatarUrl);
 
 // [BLOG HIDDEN] Re-enable together with the homepage Blog section below
 // const recentPosts = [...allPosts]
@@ -59,10 +64,25 @@ export default function Page() {
               </BlurFade>
             </div>
             <BlurFade delay={BLUR_FADE_DELAY} className="order-1 md:order-2">
-              <Avatar className="size-24 md:size-32 border rounded-full shadow-lg ring-4 ring-muted">
-                <AvatarImage alt={DATA.name} src={DATA.avatarUrl} />
-                <AvatarFallback>{DATA.initials}</AvatarFallback>
-              </Avatar>
+              {/* Plain <img> rather than the Radix Avatar: that component only
+                  renders its image after hydration, which delayed the LCP.
+                  The initials sit underneath as a no-JS fallback. */}
+              <div className="size-24 md:size-32 border rounded-full shadow-lg ring-4 ring-muted overflow-hidden bg-muted relative">
+                <span className="absolute inset-0 flex items-center justify-center text-sm font-medium text-muted-foreground">
+                  {DATA.initials}
+                </span>
+                {avatarImage && (
+                  <img
+                    src={avatarImage.src}
+                    width={avatarImage.width}
+                    height={avatarImage.height}
+                    alt={DATA.name}
+                    fetchPriority="high"
+                    decoding="async"
+                    className="relative aspect-square h-full w-full object-cover"
+                  />
+                )}
+              </div>
             </BlurFade>
           </div>
         </div>

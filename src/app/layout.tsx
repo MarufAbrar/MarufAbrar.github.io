@@ -16,7 +16,8 @@ const geist = Geist({
 
 const geistMono = Geist_Mono({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  // Only the weights the UI actually renders (code blocks and the 404 numeral).
+  weight: ["400", "600"],
   variable: "--font-mono",
 });
 

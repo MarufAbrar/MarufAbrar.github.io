@@ -1,6 +1,36 @@
 import { Icons } from "@/components/icons";
 import { HomeIcon, NotebookIcon } from "lucide-react";
 
+// Shared by the Diabetic Retinopathy project and startup entries.
+// The AI model itself is owned by the AI team; backend/mobile integration is mine.
+const diabeticRetinopathyTechnologyGroups = [
+  {
+    label: "Backend",
+    items: ["Rust", "Axum", "PostgreSQL", "SQLx"],
+  },
+  {
+    label: "Mobile Development",
+    items: ["React Native", "Expo", "TypeScript", "Expo Router"],
+  },
+  {
+    label: "API & Data Management",
+    items: ["REST API", "Axios", "TanStack Query"],
+  },
+  {
+    label: "Authentication & Security",
+    items: ["JWT", "Argon2id", "Expo SecureStore"],
+  },
+  {
+    label: "AI Integration",
+    items: ["Python inference API", "TensorFlow / Keras"],
+    note: "The TensorFlow/Keras model is developed and maintained by the AI team. I integrated it into the backend through the Python inference API.",
+  },
+  {
+    label: "Development Tools",
+    items: ["Git", "GitHub"],
+  },
+] as const;
+
 export const DATA = {
   name: "Maruf Abrar",
   initials: "MA",
@@ -44,8 +74,22 @@ export const DATA = {
 
   technicalFocus: [
     {
-      label: "Backend",
-      items: ["PHP", "Laravel", "Node.js", "Express.js", "REST APIs"],
+      label: "Backend & Programming",
+      items: [
+        "PHP",
+        "Laravel",
+        "Node.js",
+        "Express.js",
+        "TypeScript",
+        "Rust",
+        "Axum",
+        "Actix Web",
+        "Rocket",
+        "Tower",
+        "Tonic",
+        "SQLx",
+        "REST APIs",
+      ],
     },
     {
       label: "Frontend",
@@ -65,8 +109,19 @@ export const DATA = {
       items: ["MySQL", "PostgreSQL", "MongoDB", "Supabase"],
     },
     {
-      label: "Infrastructure",
-      items: ["Docker", "Linux", "DigitalOcean", "GitHub Actions", "CI/CD"],
+      label: "Caching & Messaging",
+      items: ["Redis", "Apache Kafka", "RabbitMQ"],
+    },
+    {
+      label: "DevOps & Infrastructure",
+      items: [
+        "Docker",
+        "Kubernetes",
+        "Linux",
+        "DigitalOcean",
+        "GitHub Actions",
+        "CI/CD",
+      ],
     },
     {
       label: "Engineering",
@@ -76,6 +131,8 @@ export const DATA = {
         "RBAC",
         "API design",
         "Database design",
+        "System Design",
+        "Product Designing",
         "Business logic",
         "Payment integrations",
         "Third-party integrations",
@@ -90,7 +147,6 @@ export const DATA = {
         "Python",
         "Java",
         "C++",
-        "Rust",
         "WordPress",
         "Elementor",
         "AI data annotation",
@@ -100,6 +156,15 @@ export const DATA = {
   ],
 
   work: [
+    {
+      company: "WalkedPath",
+      href: "https://walkedpath.co.uk/",
+      title: "Backend Developer",
+      logoUrl: "/companies/walkedpath.png",
+      start: "2026",
+      end: "Present",
+      description: "Backend development for WalkedPath.",
+    },
     {
       company: "Scopus Research, Training and Consultancy PLC",
       href: "https://www.scopusethio.com/",
@@ -126,7 +191,7 @@ export const DATA = {
       title: "Software Engineer",
       logoUrl: "/companies/brandgenrationcollege.jpg",
       start: "April 2024",
-      end: "Present",
+      end: "2026",
       description:
         "- Led full-stack development of 6+ web applications serving 6,000+ internal and external users.\n- Architected systems including Research Management, Library Management, and College Grading platforms.\n- Implemented role-based access control and role-specific workflows.\n- Built research proposal, approval, budgeting, and compliance workflows.\n- Built library borrowing, return, overdue reminder, analytics, and fine collection functionality.\n- Built grading, GPA computation, transcript generation, and role-specific dashboards.\n- Integrated payment gateways and RFID systems.\n- Optimized MongoDB queries using aggregation and indexing.\n- Improved frontend performance through lazy loading and memoization.\n- Deployed applications using Docker and Git/GitHub.\n- Managed production infrastructure and critical servers.",
     },
@@ -171,7 +236,7 @@ export const DATA = {
     },
     {
       company: "Edelala",
-      href: "https://edelala.net/",
+      href: "https://edelala.com/",
       title: "Backend Developer",
       logoUrl: "/companies/edelala.png",
       start: "2020",
@@ -188,9 +253,9 @@ export const DATA = {
       degree: "Bachelor of Science in Computer Science",
       logoUrl: "/education/uopeople.png",
       start: "",
-      end: "Expected to Graduate: June 2027",
+      end: "Expected to Graduate: February 2027",
       // Graduated June 2026
-      // Expected to Graduate: June 2027
+      // Expected to Graduate: February 2027
       certificateUrl: "",
     },
     {
@@ -210,7 +275,7 @@ export const DATA = {
       role: "Web Development Trainer",
       org: "American Embassy Summer Camp",
       location: "Jimma",
-      dates: "May – June 2024",
+      dates: "March – May 2024",
       description:
         "Delivered practical web development training covering HTML, CSS, JavaScript, troubleshooting, code reviews, and project-based learning.",
       certificateUrl:
@@ -226,6 +291,22 @@ export const DATA = {
 
   projects: [
     {
+      title: "Horizon Truth",
+      href: "https://horizontruth.org/",
+      category: "Education Technology / Digital Literacy",
+      description:
+        "A digital literacy platform helping people, especially young people, develop critical thinking skills to identify misinformation and navigate the digital world responsibly.",
+      technologies: [] as string[],
+      links: [
+        {
+          type: "Website",
+          href: "https://horizontruth.org/",
+        },
+      ],
+      image: "/projects/horizontruth.png",
+      video: "",
+    },
+    {
       title: "Ministry of Peace — Youth Peace Volunteers Platform",
       href: "https://yvms.mop.gov.et/",
       category: "National Government Digital Platform",
@@ -236,7 +317,6 @@ export const DATA = {
         {
           type: "Website",
           href: "https://yvms.mop.gov.et/",
-          icon: <Icons.globe className="size-3" />,
         },
       ],
       image: "/web-screenshot/yvms.png",
@@ -253,10 +333,25 @@ export const DATA = {
         {
           type: "Website",
           href: "https://hetriil.moe.gov.et/",
-          icon: <Icons.globe className="size-3" />,
         },
       ],
       image: "/web-screenshot/hetriil.png",
+      video: "",
+    },
+    {
+      title: "Arif Ekub",
+      href: "https://ekub.debbal.com/",
+      category: "SaaS / Financial Solutions",
+      description:
+        "**The Ekub you trust, now provable.**\n\nArif Ekub turns the rotating savings circle your community has run for generations into a shared, tamper-evident ledger. Same trust. Same people. None of the guesswork about who paid, who is next, and how much is in the pot.\n\nIt is a SaaS platform designed for Equb providers to manage financial operations, member contributions, payment records, turns, and payouts transparently.\n\n**My Role:** Frontend and Backend Developer.",
+      technologies: [] as string[],
+      links: [
+        {
+          type: "Website",
+          href: "https://ekub.debbal.com/",
+        },
+      ],
+      image: "/projects/arif-ekub.png",
       video: "",
     },
     {
@@ -270,7 +365,6 @@ export const DATA = {
         {
           type: "Website",
           href: "https://walkedpath.co.uk/",
-          icon: <Icons.globe className="size-3" />,
         },
       ],
       image: "/web-screenshot/walkedpath.png",
@@ -278,12 +372,17 @@ export const DATA = {
     },
     {
       title: "Dania Financial System",
-      href: "",
+      href: "https://daniafinancialsolutions.com/",
       category: "SACCO / Financial Management",
       description:
         "A financial management system designed for SACCO operations.\n\n- Member management\n- Financial transaction processing\n- Reporting\n- Backend validation\n- Secure financial operations\n- React-based interfaces",
       technologies: ["PHP", "Laravel", "MySQL", "React.js"],
-      links: [],
+      links: [
+        {
+          type: "Website",
+          href: "https://daniafinancialsolutions.com/",
+        },
+      ],
       image: "/web-screenshot/dania.png",
       video: "",
     },
@@ -320,10 +419,21 @@ export const DATA = {
         {
           type: "Website",
           href: "https://firdowusmedicalcenter.com/",
-          icon: <Icons.globe className="size-3" />,
         },
       ],
       image: "/web-screenshot/firdowusmedicalcenter.png",
+      video: "",
+    },
+    {
+      title: "Diabetic Retinopathy Screening System",
+      href: "",
+      category: "Healthcare / Artificial Intelligence",
+      description:
+        "A healthcare technology startup project: an AI-assisted diabetic retinopathy screening system designed to help nurses and healthcare professionals identify potential signs of diabetic retinopathy earlier. The mobile application allows healthcare workers to capture or upload retinal images, assess image quality, receive AI-assisted screening results, and generate screening reports.\n\n- Mobile retinal image capture and upload\n- Image quality assessment\n- AI-assisted screening results\n- Screening report generation\n\n**My contribution:** Backend development and system integration.",
+      technologies: [] as string[],
+      technologyGroups: diabeticRetinopathyTechnologyGroups,
+      links: [],
+      image: "/projects/diabetic-retinopathy.jpg",
       video: "",
     },
     {
@@ -363,16 +473,19 @@ export const DATA = {
 
   startups: [
     {
-      name: "Finova",
+      name: "Diabetic Retinopathy Screening System",
       href: "",
+      category: "Healthcare Technology / AI",
+      role: "Backend Developer and System Integration",
+      technologyGroups: diabeticRetinopathyTechnologyGroups,
       description:
-        "Finova is an AI-powered skincare platform designed to help people better understand their skin and discover personalized skincare solutions.",
+        "An AI-assisted healthcare solution designed to help nurses and healthcare professionals screen retinal images for potential signs of diabetic retinopathy. It supports retinal image capture or upload, image quality assessment, AI-assisted screening, and reporting.",
     },
     {
-      name: "WalkedPath",
-      href: "",
+      name: "Finova",
+      href: "https://finova.com/",
       description:
-        "A marketplace platform connecting people with experienced business operators for practical advice and professional guidance.",
+        "Finova is an AI-powered skincare platform designed to help people better understand their skin and discover personalized skincare solutions.",
     },
     {
       name: "Africomia",

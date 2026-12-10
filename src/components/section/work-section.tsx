@@ -8,6 +8,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { DATA } from "@/data/resume";
+import { resolveImage } from "@/lib/images";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -29,8 +30,9 @@ function Description({ text }: { text: string }) {
 
 export function LogoImage({ src, alt }: { src: string; alt: string }) {
   const [imageError, setImageError] = useState(false);
+  const image = resolveImage(src);
 
-  if (!src || imageError) {
+  if (!src || imageError || !image) {
     return (
       <div className="size-8 md:size-10 p-1 border rounded-full shadow ring-2 ring-border bg-muted flex-none" />
     );
@@ -38,8 +40,12 @@ export function LogoImage({ src, alt }: { src: string; alt: string }) {
 
   return (
     <img
-      src={src}
+      src={image.src}
       alt={alt}
+      width={image.width}
+      height={image.height}
+      loading="lazy"
+      decoding="async"
       className="size-8 md:size-10 p-1 border rounded-full shadow ring-2 ring-border bg-muted dark:bg-white overflow-hidden object-contain flex-none"
       onError={() => setImageError(true)}
     />
@@ -115,4 +121,3 @@ export default function WorkSection() {
     </Accordion>
   );
 }
-
